@@ -1,9 +1,11 @@
-#' Panoptes: Database Platform Compatibility for HADES
+#' Panoptes: Database Platform Testing for HADES Packages
 #'
-#' Panoptes helps HADES package maintainers explicitly declare and verify
-#' support for database platforms. It standardizes the infrastructure around
-#' live database behavior tests while consuming packages retain their own
-#' fixtures, assertions, and cleanup.
+#' Panoptes provides reusable infrastructure for testing database-platform
+#' compatibility in HADES packages. Maintainers declare supported platforms in
+#' one configuration file, and Panoptes validates the declaration, constructs
+#' test contexts, manages temporary resources, and detects workflow drift.
+#' Consuming packages retain responsibility for their fixtures, assertions,
+#' database availability, and cleanup.
 #'
 #' @keywords internal
 "_PACKAGE"

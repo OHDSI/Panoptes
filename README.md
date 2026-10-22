@@ -14,10 +14,6 @@ consistent way to declare supported database management systems, resolve test
 configuration, construct `DatabaseConnector` test contexts, and verify that a
 continuous-integration workflow matches the declared support matrix.
 
-Named after Argus Panoptes, the many-eyed guardian of Greek mythology, the
-package is designed to provide one view of compatibility across many database
-platforms.
-
 Panoptes does not provision database servers or OMOP CDMs, manage repository
 secrets, or define a consuming package's behavior and assertions. Those remain
 the responsibility of the package and its test environment.
@@ -126,13 +122,13 @@ bugs, enhancement requests, and other package feedback.
 
 # Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and contribution
-guidance.
+See the
+[contribution guide](https://github.com/OHDSI/Panoptes/blob/main/CONTRIBUTING.md)
+for development and contribution guidance.
 
 # License
 
-Panoptes is licensed under the Apache License 2.0. See
-[LICENSE.md](LICENSE.md) for details.
+Panoptes is licensed under the Apache License 2.0.
 
 # Development
 

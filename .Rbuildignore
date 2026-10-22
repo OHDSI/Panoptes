@@ -3,6 +3,7 @@
 ^\.gitignore$
 ^\.lintr$
 ^Panoptes\.Rproj$
+^CONTRIBUTING\.md$
 ^extras$
 ^cran-comments\.md$
 ^README\.Rmd$

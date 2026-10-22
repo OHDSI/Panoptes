@@ -3,11 +3,7 @@ getJdbcDriverFolder <- function() {
   if (nzchar(configured)) {
     return(configured)
   }
-  path <- file.path(path.expand("~"), ".jdbcDrivers")
-  if (!dir.exists(path)) {
-    dir.create(path, recursive = TRUE, showWarnings = FALSE)
-  }
-  path
+  file.path(path.expand("~"), ".jdbcDrivers")
 }
 
 normalizeSnowflakeConnectionString <- function(connectionString) {

@@ -3,6 +3,9 @@
 - Removed the obsolete automatic `EnableArrow=0` mutation from Spark/Databricks
   connection strings. Panoptes now passes the supplied connection string
   through unchanged.
+- Stopped creating the default JDBC driver directory in the user's home
+  directory. Maintainers provision the driver directory explicitly before a
+  live database test.
 
 # Panoptes 0.2.0
 

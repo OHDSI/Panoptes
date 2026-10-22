@@ -1,19 +1,19 @@
 Package: Panoptes
 Type: Package
-Title: Database Platform Compatibility for HADES
+Title: Database Platform Testing for HADES Packages
 Version: 0.3.0
 Authors@R: c(
     person("Anthony", "Sena", email = "sena@ohdsi.org", role = c("aut", "cre")),
     person("Observational Health Data Science and Informatics", role = c("cph"))
   )
-Description: Helps Health Analytics Data-to-Evidence Suite ('HADES') package
-    maintainers explicitly declare and verify support for database platforms.
-    Named after Argus Panoptes, the many-eyed guardian of Greek mythology, it
-    provides a consistent view of database compatibility across the HADES
-    ecosystem. It validates platform declarations, resolves a normalized
-    environment-variable interface, constructs 'DatabaseConnector' test
-    contexts, scopes test resources, and detects drift between declarations
-    and continuous-integration matrices.
+Description: Provides reusable infrastructure for testing database-platform
+    compatibility in Health Analytics Data-to-Evidence Suite ('HADES')
+    packages. Maintainers declare supported database management systems and
+    continuous-integration requirements in a single configuration file. The
+    package validates the declaration, resolves connection settings from
+    environment variables, constructs scoped 'DatabaseConnector' test
+    contexts, manages temporary resources, and detects drift between declared
+    platforms and 'GitHub Actions' workflows.
 License: Apache License (>= 2)
 URL: https://ohdsi.github.io/Panoptes/,
     https://github.com/OHDSI/Panoptes
