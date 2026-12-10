@@ -1,85 +1,57 @@
 ---
 name: audit-hades-package
-description: Audit an OHDSI HADES R package, pull request, or release against the current official HADES developer, code-style, package-requirement, and release guides. Use for PACKAGE, PR, RELEASE_READINESS, and COMPLETED_RELEASE assessments that need traceable findings, corrections, verification methods, and explicit evidence gaps; do not use it to apply package fixes or publish a release.
+description: Audit an OHDSI HADES R package, pull request, or release against the official Package Requirements, Development Workflow, and Code Style guides. Use for evidence-backed conformance reports that distinguish HADES policy from lintr results.
 ---
 
 # Audit a HADES package
 
-Produce an evidence-based assessment, not an official certification. Report every confirmed applicable departure while preserving the source's actual strength. Keep source strength, status, priority, and confidence separate.
+Review the requested scope without changing the package. Use ordinary repository, Git, R, and document-reading tools where available. Report every confirmed applicable departure with evidence, a correction, and a way to verify it.
 
-Before auditing, read:
+## Establish the baseline
 
-- [references/control-register.md](references/control-register.md) for the starting control inventory and audit-time refresh rules.
-- [references/report-template.md](references/report-template.md) for the required evidence and report shape.
+Read all three sources for each audit, or use the revision explicitly specified by the user:
 
-## Choose the mode
+- [Package Requirements](https://ohdsi.github.io/Hades/packageRequirements.html) defines package inclusion criteria.
+- [Development Workflow](https://ohdsi.github.io/Hades/developmentWorkflow.html) describes how to develop, test, and release a package.
+- [Code Style](https://ohdsi.github.io/Hades/codeStyle.html) governs R, SQL, and behavior visible to callers. Compare it with the [HADES lintr configuration](https://github.com/OHDSI/Hades/blob/main/.lintr).
 
-Use `PACKAGE` by default.
+Record retrieval dates and revisions or blob hashes when available. If a rendered page is stale or unavailable, use the corresponding official Rmd in [OHDSI/Hades](https://github.com/OHDSI/Hades/tree/main/Rmd) at an identified revision and disclose the difference. If no authoritative text is accessible, mark affected assessments unknown. Follow linked primary sources for examples or implementation details when they affect a conclusion. Preserve the wording's force and scope. A requirement, an expectation, an approximate target, a recommendation, and an example have different implications.
 
-- `PACKAGE`: assess the whole current development tree, including uncommitted changes.
-- `PR`: compare with a specified base and distinguish introduced findings from pre-existing ones.
-- `RELEASE_READINESS`: assess preparation and evidence for an intended release.
-- `COMPLETED_RELEASE`: assess evidence that an identified release followed the process.
+## Scope the work
 
-Do not assume a development checkout is a release candidate. Ask only for information necessary to resolve scope or authorize a consequential action; continue independent checks when evidence is missing.
+- **Package** is the default. Review current development, including relevant uncommitted changes.
+- **Pull request**. Review the proposed diff against its actual base and distinguish introduced findings from pre-existing conditions. Use PR and issue evidence for process findings.
+- **Release readiness**. Assess the proposed version, commit, and distribution channels before publication.
+- **Completed release**. Verify the tagged source, workflow history, and published artifacts for the identified version.
 
-## Establish the evidence boundary
+Record the repository, package version, branch, commit, dirty state, and any base, target, or tag. Identify which evidence covers which revision and platform. Release execution is not due during ordinary development. Existing repository and CI setup can still be assessed.
 
-Record the package root, package name and version, repository URL, branch, commit, tags relevant to the mode, and the exact pre-audit tracked and untracked changes. Record the requested mode, date, platform, R and tool versions, source state used by each check, and any preparation differences.
+## Assess the package and workflow
 
-Read repository instructions before inspecting or running the package. Preserve existing changes. Audit requested source and generated material, but do not edit package code, metadata, tests, documentation, build exclusions, workflows, or release configuration unless the user separately asks for corrections.
+Use these review prompts to find evidence. Cite the exact applicable guide sections for conclusions.
 
-## Refresh the policy baseline
+- **Functionality and dependencies.** Examine OHDSI best practices, relevant scale and diagnostic evidence, and unnecessary overlap with other HADES packages. Check broad database-platform support when the package connects to a user's server and assess Windows, macOS, and Linux support. Inspect dependency origin, non-CRAN HADES entries in `Remotes`, necessity, and reuse. Assess across the actual supported interfaces. A mock, a template, or a driver list establishes only what it exercises or declares.
+- **Organization and documentation.** Inspect standard R package structure, developer-only `extras/PackageMaintenance.R`, Apache 2.0 licensing, and the source-file header guidance. Check roxygen documentation for exported functions and data and the resulting help, usage vignettes, README, pkgdown site, and user-facing NEWS. The updated documentation criterion is about exported functions and data. Treat missing internal-helper documentation as a separate observation only if another applicable rule warrants it. Classify generated and vendored files before assessing headers or style.
+- **Development and CI.** Review issue intake and assignment, milestones where applicable, focused PRs with prior issue and maintainer agreement, current `develop` base, tests for new functionality where possible, and clean local checks before submission or push. Check testthat structure and execution, coverage around 80% and the documented covr/Codecov workflow. Verify all-push R checks, the build badge, build exclusions, and the prescribed CI/release setup against the linked template. Distinguish configuration from an actual run. The workflow's template is in [DatabaseConnector](https://github.com/OHDSI/DatabaseConnector/tree/main), identified by the named files if the guide's link is misspelled.
+- **Versions and releases.** Check three-part versioning and compatibility, ongoing development on `develop`, and the latest release on `main`. For a release, verify maintainer authorization, DESCRIPTION version/date and appropriate `Remotes`, unused target tag/release, NEWS, regenerated help/PDFs/pkgdown and logo, spellcheck, warning-free local and CI checks, and Windows/macOS/Linux evidence. Apply the Windows-devel, R-hub, and CRAN steps only when releasing to CRAN. Verify the prescribed merge and successful version-triggered tag, GitHub release, drat distribution, and forum announcement when due. Check current tool support where the guide names commands. Treat release operations such as deleting tags, pushing, publishing, and announcing as evidence to inspect unless separately authorized.
 
-At audit time, retrieve all four official pages, unless the maintainer explicitly supplies a frozen baseline:
+## Assess R and SQL in context
 
-- <https://ohdsi.github.io/Hades/developerGuidelines.html>
-- <https://ohdsi.github.io/Hades/codeStyle.html>
-- <https://ohdsi.github.io/Hades/packageRequirements.html>
-- <https://ohdsi.github.io/Hades/releaseProcess.html>
+- **R layout and conventions.** Check lower camelCase for owned names, package naming, spacing, brace placement and braced branches, line-end pipes, purpose-driven comments, and `<-` assignment. The guide directs authors to always use two-space indentation inside braces and to aim for at most 120 characters per line. Recognize generated code, special syntax, and externally defined interfaces.
+- **Calls.** Check explicit package qualification, names for fixed formals in multiargument calls, and explicit `by` in applicable joins and merges. Resolve actual argument binding. Do not suggest naming variadic values where that would change data or dispatch. The testthat bootstrap shown in Development Workflow is expected. Code in a string or comment is not an executed call.
+- **Side effects.** Trace runtime attachments, option setting (including scoped setters), global state, and file destinations. Code Style permits temporary files in the OS temp folder when always cleaned up. Check ownership, whether cleanup protects writes that fail partway through, and whether returned objects depend on the file after cleanup. For other writes, establish whether the user specified the destination in the call. Classify a linter's additional side-effect warnings against the prose and actual behavior before reporting a policy departure.
+- **SQL.** Review owned SQL files and embedded or generated SQL where the package controls the output. Check lower snake_case identifiers, uppercase keywords, trailing commas, tab indentation, field layout, and conversion between R camelCase and SQL snake_case at the interface. The R two-space rule does not apply to SQL.
 
-Record retrieval dates and any visible revision. Follow primary links only as needed to interpret referenced configurations or tools. Compare the pages with the starting register and add, revise, or retire controls transparently. Do not silently substitute a newer template, linter, package convention, or remembered policy for the written guides. If a source is unavailable, identify the fallback baseline and limitation.
+## Interpret lintr evidence
 
-When sources overlap, use one control with every supporting citation. When they differ, preserve both statements and use `NEEDS_INTERPRETATION` only if the difference prevents a defensible assessment. Treat examples as examples unless the prose makes them normative.
+Inspect both upstream and package-local settings, including version-dependent defaults and effective exclusions. Use trusted configuration in an isolated environment. Record the version, config revision, invocation, and files or rules skipped. Compare with prose rather than letting either a lint or its absence decide a finding.
 
-## Assess controls
+The [December 10, 2026 upstream configuration](https://github.com/OHDSI/Hades/blob/0eeeb2bd759c08989f2d791af5c45d357ca783ce/.lintr) aligns with the guide's R naming convention and the 120-character target. Indentation linting is disabled and the undesirable-function checks are name-based. A lintr 3.4.0 fixture detected direct option and attachment calls, but not a scoped option helper, a temp-file write, or misindentation. Check contextual rules, such as named arguments, cleanup, and SQL, separately. The 50-character object-name check and other inherited defaults may have no corresponding written rule.
 
-For each control, record its stable ID, source URL and section, concise criterion, original modal strength, applicability condition, evidence needed, assessment method, and status. Use only:
+In the same fixture, the named directory exclusions suppressed **all** lints in `tests/` and `vignettes/`, including assignment and naming lints. The file's structure appears intended to suppress just the undesirable-function linter there. Named exclusions matching individual files restored the other checks in a follow-up fixture. The separate full exclusion of `extras/` worked as configured. Recheck these behaviors for the version under review and record effective coverage. See [lintr exclusion semantics](https://lintr.r-lib.org/reference/exclude.html).
 
-- `PASS`: sufficient evidence supports compliance within the stated scope.
-- `GAP`: an applicable departure is observed; include a correction and verification method.
-- `UNKNOWN`: necessary evidence or safe execution is unavailable or insufficient.
-- `NOT_APPLICABLE`: the condition does not apply; explain why.
-- `NOT_DUE`: the action belongs to a later lifecycle stage.
-- `NEEDS_INTERPRETATION`: a real ambiguity or source conflict prevents a defensible determination.
+## Verify and report
 
-Missing evidence is neither a pass nor a violation. A waiver, local convention, permissive lint setting, or cleanup after a prohibited side effect does not turn a departure into compliance. A recommendation departure remains visible as a recommendation; do not promote it into a mandatory release gate. Do not calculate a compliance percentage with arbitrary weights.
+Inspect scripts, examples, and test setup before running checks. When safe, use an isolated copy with the assessed edits, disposable output and R home/cache/library as needed, and live credentials unavailable. Run applicable parse, lint, tests, R CMD build/check, and documentation checks. Keep skipped or unavailable checks visible. Review maintenance and release scripts without sourcing publication steps. Record commands, versions, logs, exclusions, and source state for each result.
 
-## Inspect the package in context
-
-Inventory metadata, namespace, licenses, handwritten and generated R, SQL, tests, manuals, vignettes, NEWS, README, developer extras, editor/linter/build configuration, workflows, relevant history, and mode-specific repository evidence.
-
-Use parsing and contextual inspection where practical:
-
-- Separate executable code from strings, comments, examples, generated files, and third-party material.
-- Separate production functions from test bootstrap and test-only helpers.
-- Resolve the called function and formal binding before reporting unnamed arguments. Do not automatically name `...` elements in `c()` or `list()`, because that can change results.
-- Recognize S3 methods and externally prescribed interfaces.
-- Do not report the permitted `tests/testthat.R` package-loading bootstrap as a runtime-function violation.
-- Report scoped option setters against an explicit prohibition on setting options even when restoration is reliable.
-- Trace file destinations, caller control, ownership, credential lifetime, and cleanup before judging filesystem effects.
-- Distinguish an explicit global-state rule from broader inferences such as random-number-generator state changes.
-
-## Validate safely
-
-Inspect tests and maintenance scripts before execution. Use isolated temporary library, home, cache, and output locations when checks may write outside the source tree. A copied source directory alone is not isolation. Disable or omit live credentials and database selectors; never source a combined release script wholesale. Run only individually understood commands.
-
-Prefer parse, lint, documentation drift, unit-test, build, and package-check evidence appropriate to the environment. Do not install system dependencies, download JDBC drivers, connect to live databases, trigger remote workflows, push, tag, publish, submit to CRAN, or announce a release without separate authorization.
-
-For every executed check, record the command, tool versions, platform, source state, result, log location, skipped tests, exclusions, and limitations. A workflow file or badge proves configuration, not execution. Old CI covers only its exact commit and platform; it does not validate current uncommitted changes. Leave unsafe or unavailable execution checks `UNKNOWN` and continue static review.
-
-## Report
-
-Use the report template. Every `GAP` needs observed evidence, expected behavior, a correction, and a verification method. Include the complete control register, including passes, unknowns, nonapplicable controls, and actions not yet due. Prioritize corrections without changing source strength. State questions only when an answer could materially change a status or correction.
-
-Keep package-specific history and results in the audit report, never in this skill or its reusable control inventory. If audit tooling or reports live under the package root, identify whether build exclusion is needed; do not modify the exclusion file as part of an audit.
+For each confirmed finding give the source section and strength, applicability, file and line or execution evidence, observed departure, practical impact, correction, and verification. Group repeated instances when the same correction applies and give their locations. Report covered criteria as pass, confirmed gap, unknown, not applicable, not due, or requiring interpretation. Explain why evidence is missing or why rules conflict. Finish with the highest-impact corrections and remaining evidence gaps. A partial check does not establish package-wide conformance.
