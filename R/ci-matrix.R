@@ -1,8 +1,24 @@
+# Copyright 2026 Observational Health Data Sciences and Informatics
+#
+# This file is part of Panoptes.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 getDatabaseWorkflowMatrix <- function(config) {
-  platforms <- getConfiguredDatabasePlatforms(config, enabled = TRUE)
+  platforms <- getConfiguredDatabasePlatforms(config = config, enabled = TRUE)
   platforms <- Filter(
-    function(x) !identical(x$connectionMode, "local"),
-    platforms
+    f = function(x) !identical(x = x$connectionMode, y = "local"),
+    x = platforms
   )
   if (!length(platforms)) {
     return(data.frame(
@@ -13,9 +29,9 @@ getDatabaseWorkflowMatrix <- function(config) {
     ))
   }
   data.frame(
-    dbms = vapply(platforms, `[[`, character(1), "dbms"),
-    runner = vapply(platforms, `[[`, character(1), "runner"),
-    environment = vapply(platforms, `[[`, character(1), "githubEnvironment"),
+    dbms = vapply(X = platforms, FUN = `[[`, FUN.VALUE = character(1), "dbms"),
+    runner = vapply(X = platforms, FUN = `[[`, FUN.VALUE = character(1), "runner"),
+    environment = vapply(X = platforms, FUN = `[[`, FUN.VALUE = character(1), "githubEnvironment"),
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
@@ -32,7 +48,7 @@ extractWorkflowMatrix <- function(workflow) {
       includes <- c(includes, include)
     }
   }
-  Filter(function(x) is.list(x) && !is.null(x$dbms), includes)
+  Filter(f = function(x) is.list(x) && !is.null(x$dbms), x = includes)
 }
 
 #' Validate a static CI matrix against a declaration
@@ -47,7 +63,7 @@ validateDatabaseTestWorkflow <- function(config, workflow) {
   config <- asDatabaseTestConfig(config)
   if (is.character(workflow) && length(workflow) == 1L) {
     if (!file.exists(workflow)) {
-      stop(sprintf("Workflow not found at '%s'.", workflow), call. = FALSE)
+      stop(sprintf(fmt = "Workflow not found at '%s'.", workflow), call. = FALSE)
     }
     workflow <- yaml::read_yaml(workflow)
   }
@@ -58,13 +74,21 @@ validateDatabaseTestWorkflow <- function(config, workflow) {
   include <- extractWorkflowMatrix(workflow)
   observed <- if (length(include)) {
     data.frame(
-      dbms = vapply(include, function(x) canonicalizeDbms(x$dbms), character(1)),
-      runner = vapply(include, function(x) {
-        if (is.null(x$runner)) "" else as.character(x$runner)
-      }, character(1)),
-      environment = vapply(include, function(x) {
-        if (is.null(x$environment)) "" else as.character(x$environment)
-      }, character(1)),
+      dbms = vapply(X = include, FUN = function(x) canonicalizeDbms(x$dbms), FUN.VALUE = character(1)),
+      runner = vapply(X = include, FUN = function(x) {
+        if (is.null(x$runner)) {
+          ""
+        } else {
+          as.character(x$runner)
+        }
+      }, FUN.VALUE = character(1)),
+      environment = vapply(X = include, FUN = function(x) {
+        if (is.null(x$environment)) {
+          ""
+        } else {
+          as.character(x$environment)
+        }
+      }, FUN.VALUE = character(1)),
       stringsAsFactors = FALSE
     )
   } else {
@@ -74,24 +98,34 @@ validateDatabaseTestWorkflow <- function(config, workflow) {
   observed <- observed[order(observed$dbms), , drop = FALSE]
   rownames(expected) <- NULL
   rownames(observed) <- NULL
-  if (!identical(expected, observed)) {
-    missing <- setdiff(expected$dbms, observed$dbms)
-    extra <- setdiff(observed$dbms, expected$dbms)
-    mismatched <- intersect(expected$dbms, observed$dbms)
-    mismatched <- mismatched[vapply(mismatched, function(dbms) {
+  if (!identical(x = expected, y = observed)) {
+    missing <- setdiff(x = expected$dbms, y = observed$dbms)
+    extra <- setdiff(x = observed$dbms, y = expected$dbms)
+    mismatched <- intersect(x = expected$dbms, y = observed$dbms)
+    mismatched <- mismatched[vapply(X = mismatched, FUN = function(dbms) {
       !identical(
-        expected[expected$dbms == dbms, c("runner", "environment"), drop = FALSE],
-        observed[observed$dbms == dbms, c("runner", "environment"), drop = FALSE]
+        x = expected[expected$dbms == dbms, c("runner", "environment"), drop = FALSE],
+        y = observed[observed$dbms == dbms, c("runner", "environment"), drop = FALSE]
       )
-    }, logical(1))]
+    }, FUN.VALUE = logical(1))]
     details <- c(
-      if (length(missing)) paste0("missing: ", paste(missing, collapse = ", ")),
-      if (length(extra)) paste0("extra: ", paste(extra, collapse = ", ")),
-      if (length(mismatched)) paste0("runner/environment mismatch: ", paste(mismatched, collapse = ", "))
+      if (length(missing)) {
+        paste0("missing: ", paste(missing, collapse = ", "))
+      },
+      if (length(extra)) {
+        paste0("extra: ", paste(extra, collapse = ", "))
+      },
+      if (length(mismatched)) {
+        paste0("runner/environment mismatch: ", paste(mismatched, collapse = ", "))
+      }
     )
     panoptesError(
-      paste0("Database workflow matrix does not match the declaration (", paste(details, collapse = "; "), ")."),
-      "panoptes_workflow_drift",
+      message = paste0(
+        "Database workflow matrix does not match the declaration (",
+        paste(details, collapse = "; "),
+        ")."
+      ),
+      class = "panoptes_workflow_drift",
       missing = missing,
       extra = extra,
       mismatched = mismatched

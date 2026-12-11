@@ -12,3 +12,5 @@
 ^docs$
 ^pkgdown$
 ^\.venv$
+^compare_versions$
+^deploy\.sh$

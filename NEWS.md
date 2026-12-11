@@ -1,3 +1,11 @@
+# Panoptes (development version)
+
+- Pass `context$tempEmulationSchema` explicitly to consumer APIs that need it.
+  Panoptes no longer sets the SqlRender option during a test.
+- Use `withDatabaseTestContext()` for raw BigQuery key contents. Direct
+  `createDatabaseTestContext()` calls accept caller-owned key files. Scoped
+  temporary keys are cleaned up even if a write or callback fails.
+
 # Panoptes 0.3.0
 
 - Removed the obsolete automatic `EnableArrow=0` mutation from Spark/Databricks

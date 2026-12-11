@@ -1,3 +1,19 @@
+# Copyright 2026 Observational Health Data Sciences and Informatics
+#
+# This file is part of Panoptes.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 .panoptesDbmsAliases <- c(
   "postgres" = "postgresql",
   "postgresql" = "postgresql",
@@ -31,7 +47,7 @@ canonicalizeDbms <- function(dbms, allowUnknown = FALSE) {
     if (allowUnknown) {
       return(value)
     }
-    stop(sprintf("Unsupported DBMS '%s'.", value), call. = FALSE)
+    stop(sprintf(fmt = "Unsupported DBMS '%s'.", value), call. = FALSE)
   }
   canonical
 }
@@ -51,25 +67,29 @@ isTruthy <- function(value) {
 
 panoptesError <- function(message, class = "panoptes_error", ...) {
   condition <- structure(
-    c(list(message = message, call = NULL), list(...)),
+    .Data = c(list(message = message, call = NULL), list(...)),
     class = c(class, "error", "condition")
   )
   stop(condition)
 }
 
 findPackageRoot <- function(start, package = NULL) {
-  start <- normalizePath(start, winslash = "/", mustWork = FALSE)
+  start <- normalizePath(path = start, winslash = "/", mustWork = FALSE)
   repeat {
     description <- file.path(start, "DESCRIPTION")
     if (file.exists(description)) {
-      fields <- tryCatch(read.dcf(description), error = function(e) NULL)
-      foundPackage <- if (is.null(fields)) "" else unname(fields[1L, "Package"])
-      if (is.null(package) || identical(foundPackage, package)) {
+      fields <- tryCatch(expr = read.dcf(description), error = function(e) NULL)
+      foundPackage <- if (is.null(fields)) {
+        ""
+      } else {
+        unname(fields[1L, "Package"])
+      }
+      if (is.null(package) || identical(x = foundPackage, y = package)) {
         return(start)
       }
     }
     parent <- dirname(start)
-    if (identical(parent, start)) {
+    if (identical(x = parent, y = start)) {
       return(NULL)
     }
     start <- parent
@@ -79,7 +99,7 @@ findPackageRoot <- function(start, package = NULL) {
 currentOperatingSystem <- function() {
   if (.Platform$OS.type == "windows") {
     "windows"
-  } else if (identical(Sys.info()[["sysname"]], "Darwin")) {
+  } else if (identical(x = Sys.info()[["sysname"]], y = "Darwin")) {
     "macos"
   } else {
     "linux"

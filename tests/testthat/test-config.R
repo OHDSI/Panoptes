@@ -1,3 +1,19 @@
+# Copyright 2026 Observational Health Data Sciences and Informatics
+#
+# This file is part of Panoptes.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 test_that("configuration is read and normalized", {
   path <- test_path("fixtures", "database-platforms.yml")
   config <- readDatabaseTestConfig(path = path)
@@ -5,24 +21,24 @@ test_that("configuration is read and normalized", {
   expect_s3_class(config, "panoptes_database_test_config")
   expect_equal(config$package, "ExamplePackage")
   expect_equal(config$platforms[[1]]$dbms, "postgresql")
-  expect_true(nzchar(attr(config, "path")))
+  expect_true(nzchar(attr(x = config, which = "path")))
 })
 
 test_that("source package roots are supported explicitly", {
   root <- tempfile("panoptes-consumer-")
-  dir.create(file.path(root, "inst", "test-config"), recursive = TRUE)
+  dir.create(path = file.path(root, "inst", "test-config"), recursive = TRUE)
   writeLines(
-    c(
+    text = c(
       "Package: ExamplePackage",
       "Version: 0.0.1"
     ),
-    file.path(root, "DESCRIPTION")
+    con = file.path(root, "DESCRIPTION")
   )
   file.copy(
-    test_path("fixtures", "database-platforms.yml"),
-    file.path(root, "inst", "test-config", "hades-database-platforms.yml")
+    from = test_path("fixtures", "database-platforms.yml"),
+    to = file.path(root, "inst", "test-config", "hades-database-platforms.yml")
   )
-  withr::defer(unlink(root, recursive = TRUE, force = TRUE))
+  withr::defer(unlink(x = root, recursive = TRUE, force = TRUE))
 
   expect_equal(readDatabaseTestConfig(package = root)$package, "ExamplePackage")
 })
@@ -30,20 +46,20 @@ test_that("source package roots are supported explicitly", {
 test_that("source package roots are discovered by package name", {
   root <- tempfile("panoptes-consumer-")
   testDirectory <- file.path(root, "tests", "testthat")
-  dir.create(testDirectory, recursive = TRUE)
-  dir.create(file.path(root, "inst", "test-config"), recursive = TRUE)
+  dir.create(path = testDirectory, recursive = TRUE)
+  dir.create(path = file.path(root, "inst", "test-config"), recursive = TRUE)
   writeLines(
-    c(
+    text = c(
       "Package: ExamplePackage",
       "Version: 0.0.1"
     ),
-    file.path(root, "DESCRIPTION")
+    con = file.path(root, "DESCRIPTION")
   )
   file.copy(
-    test_path("fixtures", "database-platforms.yml"),
-    file.path(root, "inst", "test-config", "hades-database-platforms.yml")
+    from = test_path("fixtures", "database-platforms.yml"),
+    to = file.path(root, "inst", "test-config", "hades-database-platforms.yml")
   )
-  withr::defer(unlink(root, recursive = TRUE, force = TRUE))
+  withr::defer(unlink(x = root, recursive = TRUE, force = TRUE))
   withr::local_dir(testDirectory)
 
   expect_equal(
@@ -130,7 +146,7 @@ test_that("the bundled consumer template remains valid", {
   expect_equal(config$databaseConnection, "all")
   expect_length(config$platforms, 10)
   expect_contains(
-    vapply(config$platforms, `[[`, character(1), "dbms"),
+    vapply(X = config$platforms, FUN = `[[`, FUN.VALUE = character(1), "dbms"),
     "duckdb"
   )
 })
@@ -150,5 +166,5 @@ test_that("configured platforms filter on enabled state", {
   ))
 
   expect_length(getConfiguredDatabasePlatforms(config), 2)
-  expect_length(getConfiguredDatabasePlatforms(config, enabled = FALSE), 1)
+  expect_length(getConfiguredDatabasePlatforms(config = config, enabled = FALSE), 1)
 })

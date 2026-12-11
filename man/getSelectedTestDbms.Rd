@@ -4,7 +4,10 @@
 \alias{getSelectedTestDbms}
 \title{Resolve the selected database platform}
 \usage{
-getSelectedTestDbms(config, value = Sys.getenv("HADES_TEST_DBMS", unset = ""))
+getSelectedTestDbms(
+  config,
+  value = Sys.getenv(x = "HADES_TEST_DBMS", unset = "")
+)
 }
 \arguments{
 \item{config}{A database test configuration.}

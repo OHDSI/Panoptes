@@ -19,6 +19,7 @@ A \code{panoptes_database_test_context} object.
 \description{
 The returned context is constructed only after configuration, platform,
 compatibility, and environment validation succeeds. It does not connect to
-the database eagerly. Prefer \code{\link[=withDatabaseTestContext]{withDatabaseTestContext()}} when temporary
-credentials may be required.
+the database eagerly. Key-file credentials must refer to an existing file
+owned by the caller. Use \code{\link[=withDatabaseTestContext]{withDatabaseTestContext()}} to supply raw key contents
+and have Panoptes manage their lifetime.
 }

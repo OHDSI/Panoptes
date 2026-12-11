@@ -1,3 +1,19 @@
+# Copyright 2026 Observational Health Data Sciences and Informatics
+#
+# This file is part of Panoptes.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 makeTestPlatform <- function(
     dbms = "postgresql",
     enabled = TRUE,
@@ -17,7 +33,7 @@ makeTestPlatform <- function(
     tempEmulationSchema = tempEmulationSchema,
     runner = runner,
     os = os,
-    githubEnvironment = paste0("test-", gsub(" ", "-", dbms, fixed = TRUE))
+    githubEnvironment = paste0("test-", gsub(pattern = " ", replacement = "-", x = dbms, fixed = TRUE))
   )
 }
 
@@ -25,7 +41,11 @@ makeTestConfig <- function(platforms = list(makeTestPlatform())) {
   validateDatabaseTestConfig(list(
     schemaVersion = 1,
     package = "ExamplePackage",
-    databaseConnection = if (length(platforms)) "subset" else "none",
+    databaseConnection = if (length(platforms)) {
+      "subset"
+    } else {
+      "none"
+    },
     platforms = platforms
   ))
 }

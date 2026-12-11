@@ -24,9 +24,9 @@ package-owned behavior test that runs against every declared live database.</p>
 <h2>Core behavior-test shape</h2>
 <pre><code>config &lt;- Panoptes::readDatabaseTestConfig(package = "MyHadesPackage")
 Panoptes::skipIfNoLiveDatabase(config)
-Panoptes::withDatabaseTestContext(config, verify = TRUE, {
+Panoptes::withDatabaseTestContext(config = config, verify = TRUE, code = function(context) {
   resultTable &lt;- context$objectPrefix
-  on.exit({
+  on.exit(expr = {
     # Remove package-owned database objects.
   }, add = TRUE)
   # Run package behavior and assert its result.
@@ -35,7 +35,9 @@ Panoptes::withDatabaseTestContext(config, verify = TRUE, {
 <p>Panoptes owns validation, environment resolution, connection contexts,
 temporary resources, compatibility checks, and workflow drift detection. The
 consumer owns database access, package behavior, assertions, fixtures, and
-cleanup.</p>
+cleanup. Pass <code>context$tempEmulationSchema</code> explicitly when the
+consumer needs temporary-table emulation. Panoptes leaves R options
+unchanged.</p>
 <p>The full guide, including configuration fields, context fields, local driver
 setup, required secrets, fork safety, CI rollout, troubleshooting, and the
 maintenance checklist, is in

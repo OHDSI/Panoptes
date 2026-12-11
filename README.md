@@ -1,5 +1,7 @@
 # Panoptes
 
+[![R-CMD-check](https://github.com/OHDSI/Panoptes/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/OHDSI/Panoptes/actions/workflows/R-CMD-check.yaml)
+
 > **Development status: Beta**
 >
 > Panoptes is under active development and should be considered beta software.
@@ -28,7 +30,8 @@ the responsibility of the package and its test environment.
 - Construct a consistent, redacted `DatabaseConnector` test context.
 - Apply different failure policies to local, optional-CI, and required-CI
   execution.
-- Scope temporary credentials and R options to the lifetime of a test context.
+- Scope temporary credentials to a test context and expose the emulation schema
+  as an explicit value for consuming packages.
 - Generate collision-resistant names for package-owned test objects.
 - Verify that a workflow includes every enabled external database with the
   declared runner and GitHub environment.
@@ -39,14 +42,14 @@ Add Panoptes to the consuming package's `Suggests`, then copy and customize the
 bundled database-platform declaration:
 
 ```r
-dir.create("inst/test-config", recursive = TRUE, showWarnings = FALSE)
+dir.create(path = "inst/test-config", recursive = TRUE, showWarnings = FALSE)
 file.copy(
-  system.file(
+  from = system.file(
     "templates",
     "hades-database-platforms.yml",
     package = "Panoptes"
   ),
-  "inst/test-config/hades-database-platforms.yml"
+  to = "inst/test-config/hades-database-platforms.yml"
 )
 ```
 
@@ -57,8 +60,8 @@ testthat::test_that("package behavior works on the selected DBMS", {
   config <- Panoptes::readDatabaseTestConfig(package = "MyPackage")
   Panoptes::skipIfNoLiveDatabase(config)
 
-  Panoptes::withDatabaseTestContext(config, verify = TRUE, {
-    on.exit({
+  Panoptes::withDatabaseTestContext(config = config, verify = TRUE, code = function(context) {
+    on.exit(expr = {
       # Delete package-owned database objects here.
     }, add = TRUE)
 

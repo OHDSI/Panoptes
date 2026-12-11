@@ -2,7 +2,7 @@ name: test-coverage
 
 on:
   push:
-    branches: [main, develop]
+    branches: ['**']
   pull_request:
 
 permissions:
@@ -20,5 +20,19 @@ jobs:
         with:
           extra-packages: any::covr
       - name: Test coverage
-        run: covr::package_coverage()
+        run: |
+          coverage <- covr::package_coverage()
+          print(coverage)
+          covr::to_cobertura(cov = coverage, filename = "coverage.xml")
         shell: Rscript {0}
+      - name: Upload coverage to Codecov
+        if: >-
+          github.event_name == 'push' && github.repository == 'OHDSI/Panoptes' &&
+          env.CODECOV_TOKEN != ''
+        uses: codecov/codecov-action@v7
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          files: coverage.xml
+          disable_search: true
+          fail_ci_if_error: true

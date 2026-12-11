@@ -1,3 +1,19 @@
+# Copyright 2026 Observational Health Data Sciences and Informatics
+#
+# This file is part of Panoptes.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 .panoptesDbmsMaxIdentifierLength <- c(
   "oracle" = 30L,
   "postgresql" = 63L,
@@ -30,18 +46,18 @@ createUniqueDatabaseObjectName <- function(prefix, maxLength = NULL) {
   if (!is.numeric(maxLength) || length(maxLength) != 1L || is.na(maxLength) || maxLength < 16) {
     stop("`maxLength` must be one number of at least 16.", call. = FALSE)
   }
-  prefix <- tolower(gsub("[^A-Za-z0-9_]", "_", prefix))
-  prefix <- gsub("_+", "_", prefix)
-  if (!grepl("^[a-z]", prefix)) {
+  prefix <- tolower(gsub(pattern = "[^A-Za-z0-9_]", replacement = "_", x = prefix))
+  prefix <- gsub(pattern = "_+", replacement = "_", x = prefix)
+  if (!grepl(pattern = "^[a-z]", x = prefix)) {
     prefix <- paste0("x_", prefix)
   }
   suffix <- paste0(
-    format(Sys.time(), "%Y%m%d%H%M%S"),
+    format(x = Sys.time(), "%Y%m%d%H%M%S"),
     "_",
     Sys.getpid(),
     "_",
-    sprintf("%06d", sample.int(999999L, 1L))
+    sprintf(fmt = "%06d", sample.int(n = 999999L, size = 1L))
   )
   available <- as.integer(maxLength) - nchar(suffix) - 1L
-  paste0(substr(prefix, 1L, available), "_", suffix)
+  paste0(substr(x = prefix, start = 1L, stop = available), "_", suffix)
 }

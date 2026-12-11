@@ -26,7 +26,7 @@ Panoptes owns reusable test infrastructure:
 - resolving normalized environment variables;
 - constructing `DatabaseConnector` connection details;
 - checking runner and operating-system compatibility;
-- managing temporary credentials and scoped SqlRender options;
+- managing temporary credentials and supplying the emulation schema explicitly;
 - generating collision-resistant database object names;
 - proving that a live connection was attempted; and
 - detecting drift between the declaration and the CI matrix.
@@ -62,14 +62,14 @@ repository, so consumers do not need a development `Remotes` entry.
 Create the configuration directory and copy Panoptes's installed template:
 
 ```{r copy-config, eval=FALSE}
-dir.create("inst/test-config", recursive = TRUE, showWarnings = FALSE)
+dir.create(path = "inst/test-config", recursive = TRUE, showWarnings = FALSE)
 file.copy(
-  system.file(
+  from = system.file(
     "templates",
     "hades-database-platforms.yml",
     package = "Panoptes"
   ),
-  "inst/test-config/hades-database-platforms.yml"
+  to = "inst/test-config/hades-database-platforms.yml"
 )
 ```
 
@@ -103,7 +103,7 @@ The declaration is executable policy rather than a place to store secrets:
 | `cdmVersion` | Default OMOP CDM version for the behavior test |
 | `connectionMode` | `local`, `server`, or `connectionString` |
 | `credentialMode` | `none`, `password`, or `keyFile` |
-| `tempEmulationSchema` | Whether Panoptes scopes SqlRender temporary-table emulation to the work schema |
+| `tempEmulationSchema` | Whether the context exposes the work schema for temporary-table emulation |
 | `runner` | GitHub Actions runner used by the platform's matrix row |
 | `os` | `any`, `linux`, `windows`, or `macos` compatibility requirement |
 | `githubEnvironment` | Protected GitHub environment supplying that row's secrets |
@@ -128,7 +128,7 @@ Validate the declaration before writing the behavior test:
 config <- Panoptes::readDatabaseTestConfig(
   path = "inst/test-config/hades-database-platforms.yml"
 )
-Panoptes::validateDatabaseTestConfig(config, package = "MyHadesPackage")
+Panoptes::validateDatabaseTestConfig(config = config, package = "MyHadesPackage")
 ```
 
 Unknown fields, duplicate DBMS entries, invalid field combinations, and missing
@@ -149,7 +149,7 @@ testthat::test_that("Panoptes finds the package declaration", {
   testthat::expect_equal(config$package, "MyHadesPackage")
   testthat::expect_equal(config$databaseConnection, "subset")
   testthat::expect_equal(
-    vapply(config$platforms, `[[`, character(1), "dbms"),
+    vapply(X = config$platforms, FUN = `[[`, FUN.VALUE = character(1), "dbms"),
     "postgresql"
   )
 })
@@ -172,13 +172,14 @@ testthat::test_that("package behavior works on the selected database", {
   config <- Panoptes::readDatabaseTestConfig(package = "MyHadesPackage")
   Panoptes::skipIfNoLiveDatabase(config)
 
-  Panoptes::withDatabaseTestContext(config, verify = TRUE, {
+  Panoptes::withDatabaseTestContext(config = config, verify = TRUE, code = function(context) {
     resultTable <- context$objectPrefix
 
     on.exit(
-      MyHadesPackage::dropTestResults(
+      expr = MyHadesPackage::dropTestResults(
         connectionDetails = context$connectionDetails,
         workDatabaseSchema = context$workDatabaseSchema,
+        tempEmulationSchema = context$tempEmulationSchema,
         resultTable = resultTable
       ),
       add = TRUE
@@ -189,6 +190,7 @@ testthat::test_that("package behavior works on the selected database", {
       cdmDatabaseSchema = context$cdmDatabaseSchema,
       vocabularyDatabaseSchema = context$vocabularyDatabaseSchema,
       workDatabaseSchema = context$workDatabaseSchema,
+      tempEmulationSchema = context$tempEmulationSchema,
       resultTable = resultTable
     )
 
@@ -224,9 +226,12 @@ The context exposes these consumer-facing fields:
 | `objectPrefix` | Collision-resistant, DBMS-bounded object name |
 | `platform` | Validated declaration entry for the selected DBMS |
 
-Panoptes removes temporary BigQuery key files and restores scoped options when
-`withDatabaseTestContext()` exits, including after an error. It never deletes
-objects created by the consumer test.
+Pass `context$tempEmulationSchema` explicitly to behavior or cleanup functions
+that need it. Panoptes leaves the `sqlRenderTempEmulationSchema` option unchanged.
+Use a callback function to register consumer cleanup before the temporary
+credentials expire. Panoptes removes its own temporary BigQuery key files when
+`withDatabaseTestContext()` exits, including after an error. Consumer database
+objects remain the consumer's responsibility.
 
 ### Optional focused live-test mode
 
@@ -252,7 +257,7 @@ $env:DATABASECONNECTOR_JAR_FOLDER = "$env:USERPROFILE\.jdbcDrivers"
 
 ```{r download-postgresql-driver, eval=FALSE}
 driverFolder <- Sys.getenv("DATABASECONNECTOR_JAR_FOLDER")
-dir.create(driverFolder, recursive = TRUE, showWarnings = FALSE)
+dir.create(path = driverFolder, recursive = TRUE, showWarnings = FALSE)
 DatabaseConnector::downloadJdbcDrivers(
   dbms = "postgresql",
   pathToDriver = driverFolder
@@ -304,10 +309,11 @@ environments or rows in the external-database matrix.
 | Connection string and password | `HADES_DB_USER`, `HADES_DB_PASSWORD`, `HADES_DB_CONNECTION_STRING`, `HADES_CDM_SCHEMA`, `HADES_WORK_SCHEMA` |
 | Connection string and key file | `HADES_DB_CONNECTION_STRING`, `HADES_DB_KEY_FILE`, `HADES_CDM_SCHEMA`, `HADES_WORK_SCHEMA` |
 
-For BigQuery, `HADES_DB_KEY_FILE` may be an existing file path or the key JSON
-contents. When it contains JSON, Panoptes writes a restricted temporary file and
-removes it on exit. The connection string must contain `<keyfile path>` where
-the generated path should be substituted.
+For BigQuery, `HADES_DB_KEY_FILE` may be an existing, caller-owned file path.
+With `withDatabaseTestContext()` it can also contain raw key JSON. Panoptes
+creates and cleans up its own temporary file within that scope and leaves
+caller-owned files in place. The connection string must contain
+`<keyfile path>` where the path should be substituted.
 
 Optionally define `HADES_VOCABULARY_SCHEMA` and `HADES_CDM_VERSION`. Do not
 create blank placeholder secrets; an unset optional value allows the documented
@@ -324,14 +330,14 @@ Copy the installed workflow template instead of maintaining a second full YAML
 example from this vignette:
 
 ```{r copy-workflow, eval=FALSE}
-dir.create(".github/workflows", recursive = TRUE, showWarnings = FALSE)
+dir.create(path = ".github/workflows", recursive = TRUE, showWarnings = FALSE)
 file.copy(
-  system.file(
+  from = system.file(
     "templates",
     "database-platform-tests.yml",
     package = "Panoptes"
   ),
-  ".github/workflows/database-platform-tests.yml"
+  to = ".github/workflows/database-platform-tests.yml"
 )
 ```
 
@@ -366,8 +372,8 @@ config <- Panoptes::readDatabaseTestConfig(
   path = "inst/test-config/hades-database-platforms.yml"
 )
 Panoptes::validateDatabaseTestWorkflow(
-  config,
-  ".github/workflows/database-platform-tests.yml"
+  config = config,
+  workflow = ".github/workflows/database-platform-tests.yml"
 )
 ```
 

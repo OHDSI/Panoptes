@@ -41,7 +41,7 @@ Panoptes provides:
 - temporary BigQuery key-file creation with restrictive permissions and
   deferred deletion;
 - a stable, redacted `panoptes_database_test_context` S3 object;
-- scoped `sqlRenderTempEmulationSchema` restoration;
+- explicit temporary-table emulation schema on the context;
 - explicit connection verification and proof-of-attempt checks;
 - portable collision-resistant object names;
 - static workflow drift validation; and
@@ -87,7 +87,7 @@ locally or for an optional platform.
   `devtools::load_all()`.
 - `devtools::test()` covers configuration, selection, environment policy,
   aliases, redaction, adapter arguments, connection-string workarounds,
-  temporary key cleanup, option restoration, compatibility policy, connection
+  temporary key cleanup, unchanged options, compatibility policy, connection
   attempts, unique names, and workflow drift.
 - Package documentation is generated with roxygen2.
 - `lintr::lint_package()` completed with no lints.

@@ -4,7 +4,9 @@
 \alias{isLiveDatabaseTest}
 \title{Detect explicit live-database test mode}
 \usage{
-isLiveDatabaseTest(value = Sys.getenv("HADES_DATABASE_TEST", unset = "false"))
+isLiveDatabaseTest(
+  value = Sys.getenv(x = "HADES_DATABASE_TEST", unset = "false")
+)
 }
 \arguments{
 \item{value}{Value to interpret, normally \code{HADES_DATABASE_TEST}.}

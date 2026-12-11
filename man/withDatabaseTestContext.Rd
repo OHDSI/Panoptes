@@ -28,7 +28,9 @@ The value produced by \code{code}.
 }
 \description{
 The expression can refer to \code{context}. Package-owned temporary credential
-files and the \code{sqlRenderTempEmulationSchema} option are restored when the
-call exits, including after an error. If the expression evaluates to a
+files are removed when the call exits, including after an error.
+Caller-owned files are left in place. Use temporary credentials only within
+the call. Pass \code{context$tempEmulationSchema} to the consuming API as needed.
+Panoptes does not change R options. If the expression evaluates to a
 function, that function is called with the context as its only argument.
 }

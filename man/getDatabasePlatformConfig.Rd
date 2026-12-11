@@ -6,7 +6,7 @@
 \usage{
 getDatabasePlatformConfig(
   config,
-  dbms = Sys.getenv("HADES_TEST_DBMS", unset = "")
+  dbms = Sys.getenv(x = "HADES_TEST_DBMS", unset = "")
 )
 }
 \arguments{
